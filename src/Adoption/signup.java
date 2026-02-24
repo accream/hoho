@@ -1,4 +1,8 @@
+package Adoption;
+
 import config.DBConnection;
+import config.usersession;
+
 import java.sql.*;
 import javax.swing.JOptionPane;
 
@@ -10,6 +14,14 @@ public class signup extends javax.swing.JFrame {
     public signup() {
         initComponents();
         con = DBConnection.connectDB();
+        
+        if (!usersession.isLoggedIn()) {
+        JOptionPane.showMessageDialog(this,
+            "Please log in first before accessing this page.");
+
+        new login().setVisible(true);
+        this.dispose();
+    }
     }
 
     
@@ -189,7 +201,7 @@ public class signup extends javax.swing.JFrame {
 
     } catch (Exception e) {
         JOptionPane.showMessageDialog(this, e.getMessage());
-        // optional: stay on register form
+        
     }
                                           
         

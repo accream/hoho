@@ -1,7 +1,13 @@
+package Adoption;
 
 import config.DBConnection;
+import config.session;
+import config.usersession;
 import java.sql.*;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.swing.JOptionPane;
+import static jdk.internal.org.objectweb.asm.commons.GeneratorAdapter.AND;
 
 public class login extends javax.swing.JFrame {
 
@@ -10,16 +16,8 @@ public class login extends javax.swing.JFrame {
     public login() {
         initComponents();
         con = DBConnection.connectDB();
-    }
-
-    
-    public login(String prefillUsername) {
-        initComponents();
-        con = DBConnection.connectDB();
-        if (prefillUsername != null) {
-            username.setText(prefillUsername);
-            password.requestFocusInWindow();
-        }
+        
+        
     }
 
     
@@ -202,28 +200,36 @@ public class login extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton1MouseClicked
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
- 
-        try {
-    String sql = "SELECT Role FROM table_login WHERE username=? AND password=?";
-    PreparedStatement pst = con.prepareStatement(sql);
+         
+         try {
+    String sql = "SELECT Firstname, Lastname, Username, Role  FROM table_signup WHERE username=? AND password=?";
 
+    PreparedStatement pst = con.prepareStatement(sql);
     pst.setString(1, username.getText());
     pst.setString(2, String.valueOf(password.getPassword()));
 
     ResultSet rs = pst.executeQuery();
 
     if (rs.next()) {
-        String role = rs.getString("Role").trim().toUpperCase();
+
+        // Save user info into session
+        usersession.Firstname = rs.getString("Firstname");
+        usersession.Lastname = rs.getString("Lastname");
+        usersession.Username = rs.getString("Username");
+        usersession.Role = rs.getString("Role");
+
+        if (usersession.Role == null || usersession.Role.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                "Your account has no role. Please contact the admin.");
+            return;
+        }
+
+        String role = usersession.Role.trim().toUpperCase();
 
         if (role.equals("ADMIN")) {
-            // ✅ ADMIN
-            new dashboard().setVisible(true);   // your admin dashboard
-        } else if (role.equals("USER")) {
-            // ✅ USER
-            new userdash().setVisible(true);
+            new admindashh().setVisible(true);
         } else {
-            JOptionPane.showMessageDialog(this, "Unknown role: " + role);
-            return;
+            new userdash().setVisible(true);
         }
 
         this.dispose();
@@ -233,9 +239,8 @@ public class login extends javax.swing.JFrame {
     }
 
 } catch (Exception e) {
-    JOptionPane.showMessageDialog(this, "Your account has no role assigned. \n Please contact the admin.");
+    JOptionPane.showMessageDialog(this, e.getMessage());
 }
-
 
 
     }//GEN-LAST:event_jButton1ActionPerformed
